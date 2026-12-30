@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUANTUM INFINITY | Physics Store</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: white;
+    background: #050617;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 25px;
+    text-align: center;
+    background: linear-gradient(120deg,#17104b,#090b28,#25104a);
+    border-bottom: 1px solid #6554bc;
+}
+
+header h1 {
+    color: #c5a8ff;
+    font-size: 32px;
+    margin: 5px;
+    letter-spacing: 3px;
+}
+
+header p { color: #c7c5e9; }
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: #10112c;
+}
+
+button, input, select {
+    padding: 11px 15px;
+    border: 1px solid #6653bd;
+    border-radius: 8px;
+    background: #19183c;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5140a0;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+.hero {
+    text-align: center;
+    padding: 55px 15px;
+    border-radius: 18px;
+    background:
+      radial-gradient(circle at 50% 40%,#49317d,#15143c 45%,#090a20);
+}
+
+.hero h2 {
+    font-size: 34px;
+    color: #d4bdff;
+}
+
+.hero p { color: #d1d0ec; }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+input { flex: 1; min-width: 180px; }
+
+#apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 16px;
+}
+
+.card {
+    padding: 20px;
+    background: #151632;
+    border: 1px solid #38336f;
+    border-radius: 14px;
+}
+
+.card h3 { color: #c7aaff; }
+
+.card p {
+    min-height: 45px;
+    color: #c4c4dd;
+}
+
+.card button { width: 100%; }
+
+#lab {
+    display: none;
+    margin-top: 25px;
+    padding: 20px;
+    background: #151632;
+    border: 1px solid #6653bd;
+    border-radius: 14px;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    height: 300px;
+    margin: 15px auto;
+    background: #050617;
+    border-radius: 12px;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #aaa8d1;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌌 QUANTUM INFINITY</h1>
+    <p>PHYSICS STORE — Explore the universe. Understand everything.</p>
+</header>
+
+<nav>
+    <button onclick="showHome()">🏠 Home</button>
+    <button onclick="filterCategory('All')">All Physics</button>
+    <button onclick="filterCategory('Space')">🌍 Space</button>
+    <button onclick="filterCategory('Quantum')">⚛️ Quantum</button>
+    <button onclick="filterCategory('Mechanics')">⚙️ Mechanics</button>
+</nav>
+
+<main>
+
+<section class="hero">
+    <h2>EXPLORE BEYOND LIMITS</h2>
+    <p>Discover physics through interactive experiments.</p>
+    <button onclick="document.getElementById('search').focus()">
+        Explore the Store 🚀
+    </button>
+</section>
+
+<section class="controls">
+    <input id="search" placeholder="🔍 Search physics experiments..."
+           oninput="renderApps()">
+
+    <select id="category" onchange="renderApps()">
+        <option value="All">All Categories</option>
+        <option value="Space">Space</option>
+        <option value="Quantum">Quantum Physics</option>
+        <option value="Mechanics">Mechanics</option>
+        <option value="Electricity">Electricity</option>
+    </select>
+</section>
+
+<h2>🚀 Explore Physics Apps</h2>
+
+<section id="apps"></section>
+
+<section id="lab">
+    <h2 id="labTitle">Physics Laboratory</h2>
+    <p id="labDescription"></p>
+    <canvas id="simulation" width="650" height="300"></canvas>
+    <button onclick="closeLab()">Close Experiment</button>
+</section>
+
+</main>
+
+<footer>
+    QUANTUM INFINITY © 2026 | Explore Beyond Limits
+</footer>
+
+<script>
+const experiments = [
+    {
+        name: "Gravity Simulator",
+        category: "Mechanics",
+        description: "Watch an object fall under gravity.",
+        type: "gravity"
+    },
+    {
+        name: "Solar System",
+        category: "Space",
+        description: "Explore an animated planetary system.",
+        type: "solar"
+    },
+    {
+        name: "Black Hole Explorer",
+        category: "Space",
+        description: "Discover a black hole and its accretion disk.",
+        type: "blackhole"
+    },
+    {
+        name: "Quantum Lab",
+        category: "Quantum",
+        description: "Explore a simplified double-slit experiment.",
+        type: "quantum"
+    },
+    {
+        name: "Electricity Lab",
+        category: "Electricity",
+        description: "Explore a simple electric circuit.",
+        type: "electricity"
+    }
+];
+
+function renderApps() {
+    const query = document.getElementById("search").value.toLowerCase();
+    const category = document.getElementById("category").value;
+    const container = document.getElementById("apps");
+
+    container.innerHTML = "";
+
+    experiments.filter(app =>
+        (category === "All" || app.category === category) &&
+        (app.name.toLowerCase().includes(query) ||
+         app.description.toLowerCase().includes(query))
+    ).forEach(app => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = "✨ " + app.name;
+
+        const description = document.createElement("p");
+        description.textContent = app.description;
+
+        const categoryText = document.createElement("small");
+        categoryText.textContent = app.category;
+
+        const launch = document.createElement("button");
+        launch.textContent = "▶ Launch Experiment";
+        launch.onclick = () => launchApp(app.type, app.name, app.description);
+
+        card.append(title, description, categoryText, launch);
+        container.appendChild(card);
+    });
+
+    if (!container.children.length) {
+        container.textContent = "No experiments found.";
+    }
+}
+
+let animation = null;
+
+function stopAnimation() {
+    if (animation !== null) {
+        cancelAnimationFrame(animation);
+        animation = null;
+    }
+}
+
+function launchApp(type, name, description) {
+    stopAnimation();
+
+    document.getElementById("lab").style.display = "block";
+    document.getElementById("labTitle").textContent = "🔬 " + name;
+    document.getElementById("labDescription").textContent = description;
+
+    const canvas = document.getElementById("simulation");
+    const ctx = canvas.getContext("2d");
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    function frame() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#050617";
+        ctx.fillRect(0, 0, W, H);
+
+        const t = performance.now() / 1000;
+
+        if (type === "gravity") {
+            const y = Math.min(35 + 0.5 * 90 * t * t, 245);
+            ctx.fillStyle = "#c9a7ff";
+            ctx.beginPath();
+            ctx.arc(325, y, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "white";
+            ctx.fillText("Gravity: 9.8 m/s² (simplified model)", 15, 25);
+        }
+
+        if (type === "solar") {
+            const planets = [
+                [55, 0.9, "#aaa"],
+                [90, 0.7, "#e4a36d"],
+                [130, 0.5, "#58aaff"],
+                [175, 0.4, "#d66b4c"],
+                [225, 0.25, "#d9bd8c"]
+            ];
+
+            ctx.fillStyle = "#ffce55";
+            ctx.beginPath();
+            ctx.arc(325, 150, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            planets.forEach(([r, speed, color]) => {
+                ctx.strokeStyle = "#38375c";
+                ctx.beginPath();
+                ctx.ellipse(325,150,r,r*0.55,0,0,Math.PI*2);
+                ctx.stroke();
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(
+                    325 + Math.cos(t*speed)*r,
+                    150 + Math.sin(t*speed)*r*0.55,
+                    7,0,Math.PI*2
+                );
+                ctx.fill();
+            });
+        }
+
+        if (type === "blackhole") {
+            ctx.strokeStyle = "#a46aff";
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.ellipse(325,150,100,35,t*0.4,0,Math.PI*2);
+            ctx.stroke();
+
+            ctx.fillStyle = "#000";
+            ctx.beginPath();
+            ctx.arc(325,150,45,0,Math.PI*2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(325,150,48,0,Math.PI*2);
+            ctx.stroke();
+        }
+
+        if (type === "quantum") {
+            ctx.fillStyle = "#a6c7ff";
+            for(let i=0;i<100;i++) {
+                const x = 325 + (Math.random()-0.5)*500;
+                const y = 150 + (Math.random()-0.5)*250;
+                ctx.fillRect(x,y,2,2);
+            }
+            ctx.fillStyle = "white";
+            ctx.fillText("Illustrative particle pattern — not a quantum calculation",15,25);
+        }
+
+        if (type === "electricity") {
+            ctx.strokeStyle = "#f4d35e";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(100,100,450,100);
+            ctx.beginPath();
+            ctx.moveTo(100,150);
+            ctx.lineTo(550,150);
+            ctx.stroke();
+
+            ctx.fillStyle = "#58aaff";
+            ctx.fillRect(300,120,50,60);
+
+            ctx.fillStyle = "white";
+            ctx.fillText("Simple circuit diagram (illustrative)",15,25);
+        }
+
+        animation = requestAnimationFrame(frame);
+    }
+
+    frame();
+    document.getElementById("lab").scrollIntoView({behavior:"smooth"});
+}
+
+function closeLab() {
+    stopAnimation();
+    document.getElementById("lab").style.display = "none";
+}
+
+function filterCategory(category) {
+    document.getElementById("category").value = category;
+    renderApps();
+    document.getElementById("search").value = "";
+}
+
+function showHome() {
+    closeLab();
+    filterCategory("All");
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+renderApps();
+</script>
+
+</body>
+</html>
